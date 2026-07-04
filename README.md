@@ -227,9 +227,3 @@ ollama pull nomic-embed-text
 - JWT Authentication
 - PDF Processing
 - Streaming Responses
-
----
-
-# License
-
-This project is intended for educational and portfolio purposes.
