@@ -6,65 +6,46 @@ import { useRouter } from "next/navigation";
 
 export default function AuthNav() {
   const router = useRouter();
-
+  const [role, setRole] = useState<string | null>(null);
   const [loggedIn, setLoggedIn] = useState(false);
-  const [role, setRole] = useState("");
 
   useEffect(() => {
     const token = localStorage.getItem("token");
-    const userRole = localStorage.getItem("role");
+    const savedRole = localStorage.getItem("role");
 
-    if (token) {
-      setLoggedIn(true);
-      setRole(userRole || "");
-    }
+    setLoggedIn(!!token);
+    setRole(savedRole);
   }, []);
 
   function logout() {
     localStorage.removeItem("token");
     localStorage.removeItem("role");
 
+    setLoggedIn(false);
+    setRole(null);
+
     router.push("/");
-    router.refresh();
+  }
+
+  if (!loggedIn) {
+    return (
+      <Link href="/signup" className="main-nav-link nav-cta">
+        Sign Up
+      </Link>
+    );
   }
 
   return (
-    <div className="flex gap-3 items-center">
-      {!loggedIn ? (
-        <>
-          <Link
-            href="/login"
-            className="px-4 py-2 rounded-lg bg-blue-600 text-white"
-          >
-            Login
-          </Link>
-
-          <Link
-            href="/signup"
-            className="px-4 py-2 rounded-lg border"
-          >
-            Sign Up
-          </Link>
-        </>
-      ) : (
-        <>
-          {role === "admin" && (
-            <Link
-              href="/admin"
-              className="px-4 py-2 rounded-lg bg-green-600 text-white"
-            >
-              Admin Dashboard
-            </Link>
-          )}
-
-          <button
-            onClick={logout}
-            className="px-4 py-2 rounded-lg bg-red-600 text-white"
-          >
-            Logout
-          </button>
-        </>
+    <div className="nav-auth-actions">
+      {role === "admin" && (
+        <Link href="/admin" className="main-nav-link nav-cta">
+          Dashboard
+        </Link>
       )}
+
+      <button onClick={logout} className="main-nav-link nav-cta">
+        Logout
+      </button>
     </div>
   );
 }

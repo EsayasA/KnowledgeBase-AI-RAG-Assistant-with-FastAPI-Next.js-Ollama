@@ -79,14 +79,20 @@ export default function UploadPdf() {
         </p>
       </div>
 
-      <input
+            <input
         ref={inputRef}
+        id="pdf-upload"
         type="file"
         accept="application/pdf"
         multiple
         disabled={uploading}
         onChange={(e) => handleUpload(e.target.files)}
+        className="hidden"
       />
+
+      <label htmlFor="pdf-upload" className="upload-btn">
+        Choose PDF Files
+      </label>
 
       {uploading && (
         <p className="text-sm text-blue-600">

@@ -55,7 +55,7 @@ export default function DocumentList() {
 
             <button
               onClick={() => handleDelete(doc.filename)}
-              className="text-sm bg-red-600 text-white px-3 py-1 rounded-lg"
+              className="text-sm bg-red-600 text-white px-3 py-1 rounded-lg delete-doc-btn pointer "
             >
               Delete
             </button>

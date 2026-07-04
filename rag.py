@@ -60,34 +60,14 @@ def retrieve(query):
 }
 def build_context(results):
     docs = results["documents"]
-    metas = results["metadatas"]
 
     if not docs:
         return ""
 
-    context_parts = []
-
-    for i, doc in enumerate(docs):
-        meta = metas[i]
-
-        source = meta.get("source", "unknown")
-        page = meta.get("page", "unknown")
-        chunk = meta.get("chunk", "unknown")
-
-        context_parts.append(
-            f"""
-[Source {i + 1}]
-File: {source}
-Page: {page}
-Chunk: {chunk}
-
-Content:
-{doc}
-"""
-        )
-
-    return "\n\n".join(context_parts)
-
+    return "\n\n".join(
+        f"Document excerpt {i + 1}:\n{doc}"
+        for i, doc in enumerate(docs)
+    )
 def rerank_results(query, docs, metas, distances):
     query_words = set(query.lower().split())
 

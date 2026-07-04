@@ -1,7 +1,7 @@
 "use client";
 
-import { askQuestionStream } from "../lib/api";
 import { useEffect, useRef, useState } from "react";
+import { askQuestionStream } from "../lib/api";
 
 type Message = {
   role: "user" | "assistant";
@@ -13,11 +13,12 @@ export default function ChatWidget() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "Hi! Ask me anything.",
+      content: "Hi! Ask me anything about the knowledge base.",
     },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -27,59 +28,45 @@ export default function ChatWidget() {
   async function sendMessage() {
     if (!input.trim() || loading) return;
 
-    const question = input;
+    const question = input.trim();
+    const history = [...messages];
 
-    setMessages((prev) => [
-      ...prev,
-      { role: "user", content: question },
-    ]);
-
+    setMessages((prev) => [...prev, { role: "user", content: question }]);
     setInput("");
     setLoading(true);
+
     try {
-  let assistantAnswer = "";
+      let assistantAnswer = "";
 
-  await askQuestionStream(question, messages, (chunk) => {
-    assistantAnswer += chunk;
+      await askQuestionStream(question, history, (chunk) => {
+        assistantAnswer += chunk;
 
-    setMessages((prev) => {
-      const withoutEmptyAssistant = prev.filter(
-        (msg) => !(msg.role === "assistant" && msg.content === "")
-      );
+        setMessages((prev) => {
+          const last = prev[prev.length - 1];
 
-      const lastMessage = withoutEmptyAssistant[withoutEmptyAssistant.length - 1];
+          if (last?.role === "assistant") {
+            const updated = [...prev];
+            updated[updated.length - 1] = {
+              role: "assistant",
+              content: assistantAnswer,
+            };
+            return updated;
+          }
 
-      if (lastMessage?.role === "assistant") {
-        const updated = [...withoutEmptyAssistant];
-
-        updated[updated.length - 1] = {
-          role: "assistant",
-          content: assistantAnswer,
-        };
-
-        return updated;
-      }
-
-      return [
-        ...withoutEmptyAssistant,
+          return [...prev, { role: "assistant", content: assistantAnswer }];
+        });
+      });
+    } catch {
+      setMessages((prev) => [
+        ...prev,
         {
           role: "assistant",
-          content: assistantAnswer,
+          content: "I couldn't reach the backend. Please try again.",
         },
-      ];
-    });
-  });
-} catch {
-  setMessages((prev) => [
-    ...prev,
-    {
-      role: "assistant",
-      content: "Backend not reachable. Please try again later.",
-    },
-  ]);
-}
-
-setLoading(false);
+      ]);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -87,7 +74,7 @@ setLoading(false);
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          className="fixed bottom-6 right-6 bg-blue-600 text-white rounded-full w-16 h-16 shadow-lg text-2xl z-50"
+          className="chat-launcher"
           aria-label="Open chat"
         >
           💬
@@ -95,43 +82,61 @@ setLoading(false);
       )}
 
       {open && (
-        <div className="fixed bottom-6 right-6 w-[360px] h-[520px] bg-white border rounded-2xl shadow-2xl flex flex-col z-50">
-          <div className="bg-blue-600 text-white p-4 rounded-t-2xl flex justify-between items-center">
-            <h2 className="font-semibold">Chat Assistant</h2>
+        <div className="chat-panel">
+          <div className="chat-header">
+            <div>
+              <h2>Knowledge Assistant</h2>
+              <p>Ask questions from uploaded documents</p>
+            </div>
+
             <button
               onClick={() => setOpen(false)}
-              className="text-white"
+              className="chat-close"
               aria-label="Close chat"
             >
-              ✕
+              ×
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50">
+          <div className="chat-messages">
             {messages.map((msg, i) => (
               <div
                 key={i}
-                className={`p-3 rounded-lg max-w-[80%] text-sm ${
+                className={
                   msg.role === "user"
-                    ? "bg-blue-600 text-white ml-auto"
-                    : "bg-white border text-black"
-                }`}
+                    ? "chat-row chat-row-user"
+                    : "chat-row chat-row-assistant"
+                }
               >
-                {msg.content}
+                <div
+                  className={
+                    msg.role === "user"
+                      ? "chat-bubble chat-bubble-user"
+                      : "chat-bubble chat-bubble-assistant"
+                  }
+                >
+                  {msg.content}
+                </div>
               </div>
             ))}
 
             {loading && (
-              <div className="text-sm text-gray-500">
-                Assistant is thinking...
+              <div className="chat-row chat-row-assistant">
+                <div className="chat-typing">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
               </div>
-            ) }<div ref={bottomRef} />
+            )}
+
+            <div ref={bottomRef} />
           </div>
 
-          <div className="p-3 border-t flex gap-2">
+          <div className="chat-input-area">
             <input
-              className="flex-1 border rounded-lg p-2 text-sm"
-              placeholder="Type your message..."
+              className="chat-input"
+              placeholder="Ask something..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
@@ -141,8 +146,8 @@ setLoading(false);
 
             <button
               onClick={sendMessage}
-              disabled={loading}
-              className="bg-blue-600 text-white px-4 rounded-lg text-sm disabled:opacity-50"
+              disabled={loading || !input.trim()}
+              className="chat-send"
             >
               Send
             </button>
