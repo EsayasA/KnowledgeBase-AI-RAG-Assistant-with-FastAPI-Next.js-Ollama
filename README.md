@@ -4,7 +4,27 @@ A full-stack **Retrieval-Augmented Generation (RAG)** application that allows ad
 
 The project combines **FastAPI**, **Next.js**, **Ollama**, and **ChromaDB** to build a local AI assistant capable of semantic search over uploaded PDFs.
 
----
+
+### Home
+
+![Home](screenshots/home.png)
+
+### Admin Dashboard
+
+![Admin](screenshots/admin_dashbord.png)
+
+### Upload PDFs
+
+![Upload](screenshots/upload.png)
+
+
+### Manage Documents
+
+![Documents](screenshots/admin_mange.png)
+
+### Chat
+
+![Chat](screenshots/chatbot.png)
 
 ## ✨ Features
 
