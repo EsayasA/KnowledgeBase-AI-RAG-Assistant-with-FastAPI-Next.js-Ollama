@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ChromaDB
+chroma_db/
+
+# Uploaded PDFs
+uploads/
+doc/
+
+# Environment
+.env
+
+# macOS
+.DS_Store
+rag-frontend/node_modules/
+rag-frontend/.next/
