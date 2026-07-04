@@ -16,5 +16,3 @@ doc/
 
 # macOS
 .DS_Store
-rag-frontend/node_modules/
-rag-frontend/.next/
