@@ -20,7 +20,7 @@ The project combines **FastAPI**, **Next.js**, **Ollama**, and **ChromaDB** to b
 
 ### Manage Documents
 
-![Documents](screenshots/admin_mange.png)
+![Documents](screenshots/manage.png)
 
 ### Chat
 
